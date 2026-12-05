@@ -223,7 +223,13 @@ NILLU is stateless, requires no database, and deploys cleanly on **Vercel** or a
 3. Add `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) under **Project Settings → Environment Variables**.
 4. Deploy with the default Next.js build command (`npm run build`).
 
-### Option B: Self-Hosted Node.js Server
+### Option B: Deploy Static Local-Rule Version to GitHub Pages (`github.io`)
+GitHub Pages hosts static HTML/CSS/JS only and cannot execute `/api/analyze` or store `GEMINI_API_KEY` securely. A GitHub Actions workflow ([`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)) is included to automatically build and publish the static local-rule-engine edition under `/nillu`:
+1. In your GitHub repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+2. Push to `main` (or trigger **Actions → Deploy NILLU to GitHub Pages → Run workflow**).
+3. Access the live static site at `https://<username>.github.io/nillu/`.
+
+### Option C: Self-Hosted Node.js Server
 1. Set `GEMINI_API_KEY` in the server environment (or leave unset for local-only mode).
 2. Run `npm ci && npm run build`.
 3. Start the server with `npm start` behind HTTPS reverse proxy (e.g., Nginx/Caddy).

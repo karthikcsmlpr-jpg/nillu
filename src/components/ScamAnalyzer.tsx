@@ -12,14 +12,20 @@ import {
 import { AnalysisResultCard } from "@/components/AnalysisResultCard";
 import { ScenarioPicker } from "@/components/ScenarioPicker";
 import { SAMPLE_SCENARIOS } from "@/data/scenarios";
+import { runLocalScamDetection } from "@/lib/detection/engine";
 import { MAX_MESSAGE_LENGTH } from "@/lib/validation/schemas";
 import type { ScamAnalysisResult, ScenarioSample } from "@/types/scam";
+
+function isStaticPagesMode(): boolean {
+  return process.env.NEXT_PUBLIC_STATIC_PAGES === "true";
+}
 
 interface ScamAnalyzerProps {
   initialAiConfigured: boolean;
 }
 
 export function ScamAnalyzer({ initialAiConfigured }: ScamAnalyzerProps) {
+  const staticMode = isStaticPagesMode();
   const [message, setMessage] = useState("");
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -43,6 +49,16 @@ export function ScamAnalyzer({ initialAiConfigured }: ScamAnalyzerProps) {
       setError(
         `Your message is ${trimmed.length.toLocaleString()} characters. Please keep it under ${MAX_MESSAGE_LENGTH.toLocaleString()} characters.`
       );
+      return;
+    }
+
+    if (staticMode) {
+      setError(null);
+      const localResult = runLocalScamDetection(trimmed);
+      setResult({
+        ...localResult,
+        modeLabel: "Local Rule Engine (Static GitHub Pages Mode)",
+      });
       return;
     }
 
@@ -144,12 +160,12 @@ export function ScamAnalyzer({ initialAiConfigured }: ScamAnalyzerProps) {
 
           <div
             className={`inline-flex items-center gap-2 self-start rounded-full border px-3.5 py-1.5 text-xs font-bold ${
-              initialAiConfigured
+              !staticMode && initialAiConfigured
                 ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
                 : "border-sky-400/50 bg-sky-500/15 text-sky-200"
             }`}
           >
-            {initialAiConfigured ? (
+            {!staticMode && initialAiConfigured ? (
               <>
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>AI + Local Engine Ready</span>
@@ -157,7 +173,11 @@ export function ScamAnalyzer({ initialAiConfigured }: ScamAnalyzerProps) {
             ) : (
               <>
                 <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Local Rule Engine Active (No API Key)</span>
+                <span>
+                  {staticMode
+                    ? "Local Rule Engine Active (Static Site)"
+                    : "Local Rule Engine Active (No API Key)"}
+                </span>
               </>
             )}
           </div>
@@ -250,9 +270,11 @@ export function ScamAnalyzer({ initialAiConfigured }: ScamAnalyzerProps) {
           {/* Honest Privacy Notice */}
           <p className="rounded-xl border border-slate-700/70 bg-[#081223] px-4 py-3 text-xs leading-relaxed text-slate-300">
             <strong className="text-slate-100">Privacy Notice: </strong>
-            {initialAiConfigured
+            {!staticMode && initialAiConfigured
               ? "NILLU does not store, log, or require accounts for your messages. When AI mode is active, your submitted text is sent over an encrypted server-side request to Google Gemini strictly for scam analysis; links inside your text are never opened or fetched."
-              : "NILLU is currently running in Local Rule Engine mode because no Gemini API key is configured on the server. Your text stays on this server, is never saved or logged, and pasted links are never fetched."}
+              : staticMode
+                ? "NILLU is running 100% locally inside your browser on static hosting (no backend server or external AI API is called). Your text never leaves your device, and pasted links are never opened."
+                : "NILLU is currently running in Local Rule Engine mode because no Gemini API key is configured on the server. Your text stays on this server, is never saved or logged, and pasted links are never fetched."}
           </p>
         </form>
       </section>

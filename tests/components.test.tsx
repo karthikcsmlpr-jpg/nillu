@@ -8,6 +8,7 @@ import { runLocalScamDetection } from "@/lib/detection/engine";
 
 describe("NILLU UI Components & Accessibility", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -126,5 +127,27 @@ describe("NILLU UI Components & Accessibility", () => {
     fireEvent.click(screen.getByRole("button", { name: /fear & fake authority/i }));
     expect(screen.getByText("Digital Arrest Scams")).toBeInTheDocument();
     expect(screen.queryByText("Fake Job & Task Scams")).not.toBeInTheDocument();
+  });
+
+  it("runs local detection directly in browser when NEXT_PUBLIC_STATIC_PAGES is true", async () => {
+    vi.stubEnv("NEXT_PUBLIC_STATIC_PAGES", "true");
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    render(<ScamAnalyzer initialAiConfigured={false} />);
+    expect(
+      screen.getByText(/Local Rule Engine Active \(Static Site\)/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /digital arrest scam/i })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("HIGH RISK")).toBeInTheDocument();
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/Local Rule Engine \(Static GitHub Pages Mode\)/i)
+    ).toBeInTheDocument();
   });
 });
