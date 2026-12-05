@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  --bg-navy: #070f1d;
+  --bg-surface: #0e1a30;
+  --bg-surface-elevated: #142442;
+  --border-subtle: #243b63;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent-amber: #f59e0b;
+  --accent-amber-bright: #fbbf24;
+  --danger-crimson: #ef4444;
+  --safe-teal: #38bdf8;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-navy);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.06), transparent 38%);
+  color: var(--text-primary);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--accent-amber-bright);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background-color: var(--accent-amber-bright);
+  color: #070f1d;
+  font-weight: 700;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
